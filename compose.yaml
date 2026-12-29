@@ -6,7 +6,9 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD com pelo menos 12 caracteres}"
+      # O Coolify usa um ambiente separado durante o build. O servidor valida a senha ao iniciar.
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      CCCAFE_GENERATED_PASSWORD: "${SERVICE_PASSWORD_CCCAFE}"
       DATA_DIR: /data
       BACKUP_DIR: /backups
       PORT: "3000"

@@ -4,14 +4,16 @@ Gestão de compras, estoque por lote, vendas e contas a pagar e receber. A inter
 
 ## Instalação no Coolify
 
-1. Extraia o ZIP e envie o conteúdo para a raiz de um repositório privado. Confira se `Dockerfile` e `compose.yaml` aparecem na raiz.
-2. Crie uma aplicação desse repositório no Coolify. Escolha Docker Compose e informe `/compose.yaml` como arquivo.
-3. Nas variáveis de ambiente, defina `ADMIN_PASSWORD` com uma senha exclusiva de pelo menos 12 caracteres. Guarde a senha fora do repositório.
+1. Conecte o repositório ao Coolify e selecione a branch `main`. Confira se `Dockerfile` e `compose.yaml` aparecem na raiz.
+2. Escolha Docker Compose e informe `/compose.yaml` como arquivo. Se a aplicação já existe, use o mesmo recurso para manter os volumes.
+3. Em **Environment Variables**, defina `ADMIN_PASSWORD` com uma senha exclusiva de pelo menos 12 caracteres e deixe **Runtime** habilitado. A imagem pode ser construída com **Build Time** desabilitado para essa variável. Se preferir usar a senha gerada pelo Coolify, deixe `ADMIN_PASSWORD` em branco e consulte `SERVICE_PASSWORD_CCCAFE` no painel. Guarde a senha fora do repositório.
 4. No serviço `cccafe`, configure um domínio HTTPS apontando para a porta interna `3000`. Use uma única instância.
 5. Confira as montagens persistentes `/data` e `/backups` do Compose. Faça o deploy. A verificação de saúde em `/healthz` retorna `{"ok":true}`.
 6. Abra o domínio e entre com a senha de administração. Os registros começam vazios. Cada instalação tem a sua própria base.
 
-Se usar o modo Dockerfile diretamente, configure a porta 3000, a variável de senha e dois volumes persistentes nos mesmos destinos. Em montagens de pastas do servidor, o usuário do contêiner (UID 1000) precisa de permissão de escrita nessas pastas.
+Se o deploy anterior parou em `ADMIN_PASSWORD is missing a value`, carregue o Compose atualizado da branch `main` e faça **Redeploy**. Se o painel não gerar a senha, defina `ADMIN_PASSWORD` no ambiente de execução, salve e faça **Redeploy** novamente. Uma senha manual tem prioridade. Se ela for curta demais ou se nenhuma senha estiver disponível, o servidor recusa a inicialização para proteger os dados.
+
+Se usar Docker Compose fora do Coolify ou o modo Dockerfile diretamente, defina `ADMIN_PASSWORD` em tempo de execução. No modo Dockerfile, configure a porta 3000 e dois volumes persistentes nos mesmos destinos. Em montagens de pastas do servidor, o usuário do contêiner (UID 1000) precisa de permissão de escrita nessas pastas.
 
 ## Operação
 

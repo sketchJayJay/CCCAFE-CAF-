@@ -16,9 +16,11 @@ import { openLedger } from "./sqlite.mjs";
 import { handle } from "../shared/server.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const password = process.env.ADMIN_PASSWORD;
-if (!password || password.length < 12) {
-  console.error("Defina ADMIN_PASSWORD com pelo menos 12 caracteres no ambiente da aplicação.");
+// Use a senha do Coolify apenas se o administrador não definiu uma senha própria.
+const generated = process.env.CCCAFE_GENERATED_PASSWORD || "";
+const password = process.env.ADMIN_PASSWORD || (/^[A-Za-z0-9]{32}$/.test(generated) ? generated : "");
+if (password.trim().length < 12 || /^\$\{[^}]+\}$/.test(password)) {
+  console.error("Defina ADMIN_PASSWORD com pelo menos 12 caracteres no ambiente de execução e faça o redeploy.");
   process.exit(1);
 }
 const storage = process.env.DATA_DIR || join(root, "data");
