@@ -1,0 +1,21 @@
+services:
+  cccafe:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD com pelo menos 12 caracteres}"
+      DATA_DIR: /data
+      BACKUP_DIR: /backups
+      PORT: "3000"
+    expose:
+      - "3000"
+    volumes:
+      - cccafe_data:/data
+      - cccafe_backups:/backups
+
+volumes:
+  cccafe_data:
+  cccafe_backups:
