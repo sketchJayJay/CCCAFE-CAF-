@@ -11,9 +11,9 @@ Gestão de compras, estoque por lote, vendas e contas a pagar e receber. A inter
 5. Confira as montagens persistentes `/data` e `/backups` do Compose. Faça o deploy. A verificação de saúde em `/healthz` retorna `{"ok":true}`.
 6. Abra o domínio e entre com a senha de administração. Os registros começam vazios. Cada instalação tem a sua própria base.
 
-Se o deploy anterior parou em `ADMIN_PASSWORD is missing a value`, carregue o Compose atualizado da branch `main` e faça **Redeploy**. Se o painel não gerar a senha, defina `ADMIN_PASSWORD` no ambiente de execução, salve e faça **Redeploy** novamente. Uma senha manual tem prioridade. Se ela for curta demais ou se nenhuma senha estiver disponível, o servidor recusa a inicialização para proteger os dados.
+Se o deploy anterior parou em `ADMIN_PASSWORD is missing a value`, carregue a versão atual da branch `main` e faça **Redeploy**. Uma senha manual válida tem prioridade. Se estiver ausente ou curta demais, o sistema aceita apenas a senha automática válida do Coolify, de 32 ou 64 caracteres alfanuméricos. O log identifica o uso dessa opção sem imprimir a senha. Sem nenhuma das duas, o servidor recusa a inicialização.
 
-Se usar Docker Compose fora do Coolify ou o modo Dockerfile diretamente, defina `ADMIN_PASSWORD` em tempo de execução. No modo Dockerfile, configure a porta 3000 e dois volumes persistentes nos mesmos destinos. Em montagens de pastas do servidor, o usuário do contêiner (UID 1000) precisa de permissão de escrita nessas pastas.
+No modo **Dockerfile** do Coolify, preserve as montagens `/data` e `/backups`, confirme a porta interna `3000` e verifique a aba **Domains**. O domínio da aplicação deve estar vinculado ao recurso também após uma troca de modo. O servidor reconhece `SERVICE_PASSWORD_CCCAFE` diretamente quando essa variável já existe em produção com **Runtime** habilitado. Se não houver senha automática, defina `ADMIN_PASSWORD` no ambiente de execução, salve e faça **Redeploy**. Fora do Coolify, defina `ADMIN_PASSWORD`. Em montagens de pastas do servidor, o usuário do contêiner (UID 1000) precisa de permissão de escrita nessas pastas.
 
 ## Operação
 

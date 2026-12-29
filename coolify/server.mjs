@@ -16,13 +16,18 @@ import { openLedger } from "./sqlite.mjs";
 import { handle } from "../shared/server.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-// Use a senha do Coolify apenas se o administrador não definiu uma senha própria.
-const generated = process.env.CCCAFE_GENERATED_PASSWORD || "";
-const password = process.env.ADMIN_PASSWORD || (/^[A-Za-z0-9]{32}$/.test(generated) ? generated : "");
-if (password.trim().length < 12 || /^\$\{[^}]+\}$/.test(password)) {
+// O Compose usa um alias. Em modo Dockerfile o Coolify entrega o nome original.
+const manual = process.env.ADMIN_PASSWORD || "";
+const useManual = manual.trim().length >= 12 && !/^\$\{[^}]+\}$/.test(manual.trim());
+const password = useManual
+  ? manual
+  : [process.env.CCCAFE_GENERATED_PASSWORD, process.env.SERVICE_PASSWORD_CCCAFE]
+      .find((value) => /^(?:[A-Za-z0-9]{32}|[A-Za-z0-9]{64})$/.test(value || ""));
+if (!password) {
   console.error("Defina ADMIN_PASSWORD com pelo menos 12 caracteres no ambiente de execução e faça o redeploy.");
   process.exit(1);
 }
+if (!useManual) console.info("CCCAFE usando a senha automática do Coolify.");
 const storage = process.env.DATA_DIR || join(root, "data");
 const backups = process.env.BACKUP_DIR || join(storage, "backups");
 const db = openLedger(join(storage, "cccafe.sqlite"), join(root, "drizzle"));
